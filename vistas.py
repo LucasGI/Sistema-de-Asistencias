@@ -1,4 +1,5 @@
 from utils import DIAS
+from difflib import get_close_matches
 
 ANCHO = 12
 
@@ -52,61 +53,46 @@ def mostrar_todos(data):
     for nombre in sorted(data):
         mostrar_empleado(nombre, data)
 
+def buscar_empleado(data):
+    nombre = input("Nombre del empleado: ").strip().upper()
 
-'''
-from utils import DIAS
+    if not nombre:
+        print("Nombre vacío")
+        return
 
-ANCHO = 12
+    coincidencias = get_close_matches(nombre, data.keys(), n=5, cutoff=0.5)
 
-def cell(valor):
-    return str(valor).center(ANCHO)
+    if not coincidencias:
+        print("No se encontraron empleados")
+        return
 
+    if len(coincidencias) == 1:
+        mostrar_empleado(coincidencias[0], data)
+        return
 
-def mostrar_empleado(nombre, data):
-    emp = data[nombre]
+    print("\nCoincidencias:")
+    for i, n in enumerate(coincidencias, 1):
+        print(f"{i} - {n}")
 
-    print("\n" + "-" * 120)
-    print(nombre.upper().center(120))
-    print("-" * 120)
+    try:
+        op = int(input("Elegí uno: "))
+        mostrar_empleado(coincidencias[op - 1], data)
+    except:
+        print("Opción inválida")
 
-    print(f"Presentismo: {emp['Presentismo']}")
-    print(f"Horas extra reales: {emp['HorasExtraReales']}")
-    print(f"Horas extra a pagar: {emp['HorasExtraPagables']}")
+def mostrar_alertas(data):
+    print("\n" + "-" * 80)
+    print("ALERTAS GENERALES".center(80))
+    print("-" * 80)
 
-    if emp["Alertas"]:
-        print("ALERTAS:")
-        for alerta in emp["Alertas"]:
-            print(f"  {alerta}")
+    hay = False
 
-    print()
+    for nombre, emp in data.items():
+        if emp["Alertas"]:
+            hay = True
+            print(f"\n{nombre}")
+            for a in emp["Alertas"]:
+                print(f"  {a}")
 
-    # encabezado
-    print("".ljust(18), end="")
-    for d in DIAS:
-        print(cell(d), end="")
-    print()
-
-    filas = [
-        ("Entrada", "entrada"),
-        ("Salida", "salida"),
-        ("Extra real", "extra_real"),
-        ("Extra pag.", "extra_pagable"),
-        ("Tarde", "tarde"),
-    ]
-
-    for titulo, campo in filas:
-        print(titulo.ljust(18), end="")
-        for d in DIAS:
-            if emp[d] == "Ausente":
-                print(cell("Ausente"), end="")
-            else:
-                print(cell(emp[d][campo]), end="")
-        print()
-
-    print("-" * 120)
-
-
-def mostrar_todos(data):
-    for nombre in sorted(data.keys()):
-        mostrar_empleado(nombre, data)
-'''
+    if not hay:
+        print("\nNo hay alertas")

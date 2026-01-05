@@ -87,114 +87,19 @@ def construir_semana(data_cruda, viernes_pago):
 
     return data
 
-
-
-
-
-'''
-from datetime import datetime, time, timedelta
-from utils import DIAS, formatear_timedelta
-
-
-HORARIO_ENTRADA = time(8, 30)
-HORARIO_SALIDA = time(16, 30)
-
-
-def llegada_tarde(entrada):
-    return entrada > HORARIO_ENTRADA
-
-
-def calcular_horas_extra(salida):
-    if salida <= HORARIO_SALIDA:
-        return timedelta()
-
-    return (
-        datetime.combine(datetime.today(), salida) -
-        datetime.combine(datetime.today(), HORARIO_SALIDA)
-    )
-
-
-def detectar_alertas(semana):
-    faltas = 0
-    tardanzas = 0
-
-    for d in DIAS:
-        if semana[d] == "Ausente":
-            faltas += 1
-        else:
-            if semana[d]["tarde"] == "SI":
-                tardanzas += 1
-
-    alertas = []
-
-    if faltas >= 2:
-        alertas.append(f"⚠ Muchas faltas ({faltas})")
-
-    if tardanzas >= 3:
-        alertas.append(f"⚠ Muchas llegadas tarde ({tardanzas})")
-
-    return alertas
-
-
-def calcular_presentismo(semana):
-    for d in DIAS[:5]:  # lunes a viernes
-        if semana[d] == "Ausente":
-            return "NO"
-    return "OK"
-
-
-def construir_semana(agrupados, viernes_pago):
+def detectar_viernes_pago(data_cruda):
     """
-    Convierte fichadas crudas en información semanal de RRHH
+    Devuelve el último viernes encontrado en el archivo
     """
-    resultado = {}
+    viernes = None
 
-    for nombre, dias in agrupados.items():
-        semana = {}
-        extra_real_total = timedelta()
-        extra_pagable_total = timedelta()
+    for fechas in data_cruda.values():
+        for fecha in fechas:
+            if fecha.weekday() == 4:  # viernes
+                if viernes is None or fecha > viernes:
+                    viernes = fecha
 
-        for dia in DIAS:
-            # ---------------- Ausente ----------------
-            if dia not in dias:
-                semana[dia] = "Ausente"
-                continue
+    return viernes
 
-            info = dias[dia]
-            fecha = info["fecha"]
-            horas = sorted(info["horas"])
 
-            entrada = horas[0]
-            salida = horas[-1]
 
-            # ---------------- Cálculos ----------------
-            tarde = "SI" if llegada_tarde(entrada) else "NO"
-            extra_real = calcular_horas_extra(salida)
-
-            # 🔑 regla de pago
-            if fecha == viernes_pago:
-                extra_pagable = timedelta()
-            else:
-                extra_pagable = extra_real
-
-            extra_real_total += extra_real
-            extra_pagable_total += extra_pagable
-
-            semana[dia] = {
-                "entrada": entrada.strftime("%H:%M"),
-                "salida": salida.strftime("%H:%M"),
-                "extra_real": formatear_timedelta(extra_real),
-                "extra_pagable": formatear_timedelta(extra_pagable),
-                "tarde": tarde
-            }
-
-        # ---------------- Resúmenes ----------------
-        semana["HorasExtraReales"] = formatear_timedelta(extra_real_total)
-        semana["HorasExtraPagables"] = formatear_timedelta(extra_pagable_total)
-        semana["Presentismo"] = calcular_presentismo(semana)
-        semana["Alertas"] = detectar_alertas(semana)
-
-        resultado[nombre] = semana
-
-    return resultado
-'''
